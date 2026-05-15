@@ -222,6 +222,210 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
+  /* ─── Operaciones: estilo “consola” (distinto al bloque de figuras) ─── */
+  #panel-ops .ops-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+    padding: 0.45rem 0.65rem;
+    background: rgba(2, 6, 23, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 4px;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    animation: opsRibbonScan 0.65s var(--ease-out) both;
+  }
+  #panel-ops .ops-ribbon::before {
+    content: '>';
+    color: var(--mint);
+    font-weight: 700;
+  }
+  @keyframes opsRibbonScan {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  #panel-ops .ops-matrix {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  @media (max-width: 1024px) {
+    #panel-ops .ops-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    #panel-ops .ops-matrix { grid-template-columns: 1fr; }
+  }
+
+  #panel-ops .ops-mod {
+    --ops-line: #38bdf8;
+    position: relative;
+    padding: 0.85rem 0.95rem 1rem;
+    border-radius: 4px;
+    border: 1px solid rgba(71, 85, 105, 0.55);
+    background: linear-gradient(180deg, #0b1220 0%, #060a12 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 28px rgba(0, 0, 0, 0.45);
+    border-left: 4px solid var(--ops-line);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    animation: opsModSnap 0.5s var(--ease-out) backwards;
+  }
+  #panel-ops .ops-matrix .ops-mod:nth-child(1) { animation-delay: 0.05s; }
+  #panel-ops .ops-matrix .ops-mod:nth-child(2) { animation-delay: 0.1s; }
+  #panel-ops .ops-matrix .ops-mod:nth-child(3) { animation-delay: 0.15s; }
+  #panel-ops .ops-matrix .ops-mod:nth-child(4) { animation-delay: 0.2s; }
+  @keyframes opsModSnap {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  #panel-ops .ops-mod.ops-sum { --ops-line: #38bdf8; }
+  #panel-ops .ops-mod.ops-sub { --ops-line: #fb7185; }
+  #panel-ops .ops-mod.ops-mul { --ops-line: #fbbf24; }
+  #panel-ops .ops-mod.ops-div { --ops-line: #34d399; }
+
+  #panel-ops .ops-mod-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.55rem;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+  }
+  #panel-ops .ops-glyph {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ops-line);
+    line-height: 1;
+  }
+  #panel-ops .ops-name {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+
+  #panel-ops .ops-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+  }
+  #panel-ops .ops-field {
+    display: grid;
+    grid-template-columns: 1.1rem 1fr;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  #panel-ops .ops-field span {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  #panel-ops .ops-mod input[type="number"] {
+    width: 100%;
+    padding: 0.4rem 0.15rem 0.35rem;
+    border: none;
+    border-radius: 0;
+    border-bottom: 2px solid rgba(71, 85, 105, 0.8);
+    background: transparent;
+    color: #f1f5f9;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #panel-ops .ops-mod input[type="number"]:focus {
+    outline: none;
+    border-bottom-color: var(--ops-line);
+    box-shadow: 0 4px 0 -2px color-mix(in srgb, var(--ops-line) 55%, transparent);
+  }
+  #panel-ops .ops-mod input[type="number"]::placeholder {
+    color: #475569;
+  }
+
+  #panel-ops .ops-out {
+    margin-top: 0.65rem;
+    padding: 0.5rem 0.55rem;
+    background: #020617;
+    border: 1px solid rgba(51, 65, 85, 0.9);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-family: 'Fira Code', monospace;
+    perspective: 640px;
+  }
+  #panel-ops .ops-out .result-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  #panel-ops .ops-out .result-value {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    word-break: break-all;
+  }
+  #panel-ops .ops-mod.ops-sum .result-value { color: #7dd3fc; }
+  #panel-ops .ops-mod.ops-sub .result-value { color: #fda4af; }
+  #panel-ops .ops-mod.ops-mul .result-value { color: #fde68a; }
+  #panel-ops .ops-mod.ops-div .result-value { color: #6ee7b7; }
+
+  #panel-ops .ops-mod:hover {
+    border-color: color-mix(in srgb, var(--ops-line) 35%, rgba(71, 85, 105, 0.55));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 36px rgba(0, 0, 0, 0.55);
+  }
+
+  #panel-ops .history {
+    margin-top: 1.25rem;
+    border-radius: 4px;
+    border: 1px solid rgba(51, 65, 85, 0.85);
+    background: #020617;
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.8);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: opsLogReveal 0.55s var(--ease-out) 0.25s both;
+  }
+  @keyframes opsLogReveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #panel-ops .history h4 {
+    color: #64748b;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.9);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  #panel-ops #history-list li {
+    border-bottom-color: rgba(30, 41, 59, 0.95);
+  }
+  #panel-ops #history-list li .ans {
+    color: #86efac;
+  }
+  #panel-ops .btn-clear {
+    border-radius: 2px;
+    background: #0f172a;
+    border-color: #334155;
+    color: #94a3b8;
+  }
+  #panel-ops .btn-clear:hover {
+    color: #fda4af;
+    border-color: #fb7185;
+    background: rgba(127, 29, 29, 0.25);
+  }
+
   .section-tag {
     display: inline-flex;
     align-items: center;
@@ -302,12 +506,12 @@
     transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
     animation: cardBob 0.65s var(--ease-out) backwards;
   }
-  .grid-2 > .card:nth-child(1) { animation-delay: 0.06s; }
-  .grid-2 > .card:nth-child(2) { animation-delay: 0.11s; }
-  .grid-2 > .card:nth-child(3) { animation-delay: 0.16s; }
-  .grid-2 > .card:nth-child(4) { animation-delay: 0.21s; }
-  .grid-2 > .card:nth-child(5) { animation-delay: 0.26s; }
-  .grid-2 > .card:nth-child(6) { animation-delay: 0.31s; }
+  #panel-geo .grid-2 > .card:nth-child(1) { animation-delay: 0.06s; }
+  #panel-geo .grid-2 > .card:nth-child(2) { animation-delay: 0.11s; }
+  #panel-geo .grid-2 > .card:nth-child(3) { animation-delay: 0.16s; }
+  #panel-geo .grid-2 > .card:nth-child(4) { animation-delay: 0.21s; }
+  #panel-geo .grid-2 > .card:nth-child(5) { animation-delay: 0.26s; }
+  #panel-geo .grid-2 > .card:nth-child(6) { animation-delay: 0.31s; }
   @keyframes cardBob {
     from {
       opacity: 0;
@@ -550,7 +754,8 @@
   @media (prefers-reduced-motion: reduce) {
     .aurora, .brand, .card-icon { animation: none !important; }
     .shell, .main-head, .section-tag, .panel.active, .card, .history, #history-list li,
-    .result-value.tick, .rail-tab.active {
+    .result-value.tick, .rail-tab.active,
+    #panel-ops .ops-ribbon, #panel-ops .ops-mod, #panel-ops .history {
       animation: none !important;
     }
     .rail-tab.active { box-shadow: 0 0 20px rgba(125, 211, 252, 0.25); }
@@ -592,40 +797,68 @@
     </div>
 
     <div class="panel active" id="panel-ops">
-      <p class="section-tag">Aritmética</p>
-      <div class="grid-2">
+      <div class="ops-ribbon">Módulo aritmético</div>
+      <div class="ops-matrix">
 
-        <div class="card c-cyan">
-          <div class="card-icon">+</div>
-          <h3>Suma</h3>
-          <div class="input-row"><label>A</label><input type="number" id="s-a" placeholder="0" oninput="liveOp('s')"></div>
-          <div class="input-row"><label>B</label><input type="number" id="s-b" placeholder="0" oninput="liveOp('s')"></div>
-          <div class="result-box"><span class="result-label">A + B =</span><span class="result-value" id="r-s">—</span></div>
-        </div>
+        <article class="ops-mod ops-sum">
+          <div class="ops-mod-head">
+            <span class="ops-glyph" aria-hidden="true">+</span>
+            <span class="ops-name">Suma</span>
+          </div>
+          <div class="ops-fields">
+            <div class="ops-field"><span>A</span><input type="number" id="s-a" placeholder="0" oninput="liveOp('s')"></div>
+            <div class="ops-field"><span>B</span><input type="number" id="s-b" placeholder="0" oninput="liveOp('s')"></div>
+          </div>
+          <div class="ops-out">
+            <span class="result-label">A + B =</span>
+            <span class="result-value" id="r-s">—</span>
+          </div>
+        </article>
 
-        <div class="card c-magenta">
-          <div class="card-icon">−</div>
-          <h3>Resta</h3>
-          <div class="input-row"><label>A</label><input type="number" id="r-a" placeholder="0" oninput="liveOp('r')"></div>
-          <div class="input-row"><label>B</label><input type="number" id="r-b" placeholder="0" oninput="liveOp('r')"></div>
-          <div class="result-box"><span class="result-label">A − B =</span><span class="result-value" id="r-r">—</span></div>
-        </div>
+        <article class="ops-mod ops-sub">
+          <div class="ops-mod-head">
+            <span class="ops-glyph" aria-hidden="true">−</span>
+            <span class="ops-name">Resta</span>
+          </div>
+          <div class="ops-fields">
+            <div class="ops-field"><span>A</span><input type="number" id="r-a" placeholder="0" oninput="liveOp('r')"></div>
+            <div class="ops-field"><span>B</span><input type="number" id="r-b" placeholder="0" oninput="liveOp('r')"></div>
+          </div>
+          <div class="ops-out">
+            <span class="result-label">A − B =</span>
+            <span class="result-value" id="r-r">—</span>
+          </div>
+        </article>
 
-        <div class="card c-gold">
-          <div class="card-icon">×</div>
-          <h3>Multiplicación</h3>
-          <div class="input-row"><label>A</label><input type="number" id="m-a" placeholder="0" oninput="liveOp('m')"></div>
-          <div class="input-row"><label>B</label><input type="number" id="m-b" placeholder="0" oninput="liveOp('m')"></div>
-          <div class="result-box"><span class="result-label">A × B =</span><span class="result-value" id="r-m">—</span></div>
-        </div>
+        <article class="ops-mod ops-mul">
+          <div class="ops-mod-head">
+            <span class="ops-glyph" aria-hidden="true">×</span>
+            <span class="ops-name">Producto</span>
+          </div>
+          <div class="ops-fields">
+            <div class="ops-field"><span>A</span><input type="number" id="m-a" placeholder="0" oninput="liveOp('m')"></div>
+            <div class="ops-field"><span>B</span><input type="number" id="m-b" placeholder="0" oninput="liveOp('m')"></div>
+          </div>
+          <div class="ops-out">
+            <span class="result-label">A × B =</span>
+            <span class="result-value" id="r-m">—</span>
+          </div>
+        </article>
 
-        <div class="card c-green">
-          <div class="card-icon">÷</div>
-          <h3>División</h3>
-          <div class="input-row"><label>A</label><input type="number" id="d-a" placeholder="0" oninput="liveOp('d')"></div>
-          <div class="input-row"><label>B</label><input type="number" id="d-b" placeholder="0" oninput="liveOp('d')"></div>
-          <div class="result-box"><span class="result-label">A ÷ B =</span><span class="result-value" id="r-d">—</span></div>
-        </div>
+        <article class="ops-mod ops-div">
+          <div class="ops-mod-head">
+            <span class="ops-glyph" aria-hidden="true">÷</span>
+            <span class="ops-name">Cociente</span>
+          </div>
+          <div class="ops-fields">
+            <div class="ops-field"><span>A</span><input type="number" id="d-a" placeholder="0" oninput="liveOp('d')"></div>
+            <div class="ops-field"><span>B</span><input type="number" id="d-b" placeholder="0" oninput="liveOp('d')"></div>
+          </div>
+          <div class="ops-out">
+            <span class="result-label">A ÷ B =</span>
+            <span class="result-value" id="r-d">—</span>
+          </div>
+        </article>
       </div>
 
       <div class="history">
