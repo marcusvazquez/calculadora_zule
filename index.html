@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zule — Cálculo y geometría</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --void: #050810;
+    --deep: #0c1525;
+    --glass: rgba(255, 255, 255, 0.07);
+    --glass-2: rgba(255, 255, 255, 0.11);
+    --stroke: rgba(255, 255, 255, 0.14);
+    --text: #eef4ff;
+    --dim: #8b9dc0;
+    --sky: #7dd3fc;
+    --lilac: #c4b5fd;
+    --sand: #fde68a;
+    --mint: #6ee7b7;
+    --rose: #fda4af;
+    --ease: cubic-bezier(0.33, 1, 0.68, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Manrope', system-ui, sans-serif;
+    background: var(--void);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .aurora {
+    position: fixed;
+    inset: -20%;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 50% 40% at 20% 30%, rgba(125, 211, 252, 0.22), transparent 55%),
+      radial-gradient(ellipse 45% 35% at 85% 20%, rgba(196, 181, 253, 0.2), transparent 50%),
+      radial-gradient(ellipse 40% 50% at 60% 90%, rgba(110, 231, 183, 0.12), transparent 55%),
+      var(--void);
+    animation: auroraFlow 18s ease-in-out infinite alternate;
+  }
+  @keyframes auroraFlow {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(-3%, 2%) rotate(2deg); }
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .shell {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+    max-width: 1100px;
+    margin: 0 auto;
+    gap: 0;
+    animation: shellBloom 0.9s var(--ease-out) both;
+  }
+  @keyframes shellBloom {
+    from { opacity: 0; transform: scale(0.98); filter: blur(6px); }
+    to { opacity: 1; transform: scale(1); filter: blur(0); }
+  }
+
+  @media (max-width: 820px) {
+    .shell {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+    }
+  }
+
+  .rail {
+    padding: 2rem 1.25rem;
+    border-right: 1px solid var(--stroke);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    background: linear-gradient(180deg, rgba(12, 21, 37, 0.85) 0%, rgba(5, 8, 16, 0.4) 100%);
+    backdrop-filter: blur(12px);
+  }
+  @media (max-width: 820px) {
+    .rail {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      border-right: none;
+      border-bottom: 1px solid var(--stroke);
+      padding: 1.25rem 1rem;
+      gap: 1rem;
+    }
+  }
+
+  .brand {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    letter-spacing: -0.06em;
+    background: linear-gradient(135deg, var(--sky), var(--lilac));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: brandPulse 4s ease-in-out infinite;
+  }
+  @keyframes brandPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.15); }
+  }
+
+  .brand-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-top: 0.35rem;
+  }
+  @media (max-width: 820px) {
+    .brand-wrap { flex: 1; }
+    .brand-sub { display: none; }
+  }
+
+  .rail-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  @media (max-width: 820px) {
+    .rail-nav {
+      flex-direction: row;
+      flex-shrink: 0;
+    }
+  }
+
+  .rail-tab {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-align: left;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--dim);
+    cursor: pointer;
+    transition: color 0.25s, border-color 0.25s, background 0.25s, transform 0.2s var(--ease);
+  }
+  .rail-tab:hover {
+    color: var(--text);
+    background: var(--glass);
+    border-color: var(--stroke);
+  }
+  .rail-tab.active {
+    color: var(--void);
+    background: linear-gradient(135deg, var(--sky), #a5f3fc);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 32px rgba(125, 211, 252, 0.35);
+    animation: tabRing 0.55s var(--ease-out);
+  }
+  @keyframes tabRing {
+    0% { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.5); }
+    100% { box-shadow: 0 0 32px rgba(125, 211, 252, 0.35); }
+  }
+
+  .main {
+    padding: 2rem 1.75rem 3rem;
+    overflow-x: hidden;
+  }
+
+  .main-head {
+    margin-bottom: 1.75rem;
+    animation: headDrift 0.75s var(--ease-out) 0.12s both;
+  }
+  @keyframes headDrift {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .main-head h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .main-head p {
+    margin-top: 0.35rem;
+    color: var(--dim);
+    font-size: 0.92rem;
+    max-width: 36rem;
+    line-height: 1.5;
+  }
+
+  .panel { display: none; }
+  .panel.active {
+    display: block;
+    animation: panelMorph 0.45s var(--ease) both;
+  }
+  @keyframes panelMorph {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sky);
+    margin-bottom: 1rem;
+    animation: tagSlide 0.5s var(--ease-out) both;
+  }
+  @keyframes tagSlide {
+    from { opacity: 0; transform: translateX(-16px); letter-spacing: 0.35em; }
+    to { opacity: 1; transform: translateX(0); letter-spacing: 0.2em; }
+  }
+
+  .section-tag::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lilac);
+    box-shadow: 0 0 12px var(--lilac);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    position: relative;
+    padding: 1.35rem 1.4rem;
+    border-radius: 22px;
+    border: 1px solid var(--stroke);
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    overflow: hidden;
+    transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+    animation: cardBob 0.65s var(--ease-out) backwards;
+  }
+  .grid-2 > .card:nth-child(1) { animation-delay: 0.06s; }
+  .grid-2 > .card:nth-child(2) { animation-delay: 0.11s; }
+  .grid-2 > .card:nth-child(3) { animation-delay: 0.16s; }
+  .grid-2 > .card:nth-child(4) { animation-delay: 0.21s; }
+  .grid-2 > .card:nth-child(5) { animation-delay: 0.26s; }
+  .grid-2 > .card:nth-child(6) { animation-delay: 0.31s; }
+  @keyframes cardBob {
+    from {
+      opacity: 0;
+      transform: translateY(28px) rotate(-0.5deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotate(0);
+    }
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent, var(--sky)) 55%, transparent),
+      transparent 40%,
+      transparent 60%,
+      color-mix(in srgb, var(--accent, var(--sky)) 35%, transparent)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.65;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--accent, var(--sky)) 45%, var(--stroke));
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 0 40px color-mix(in srgb, var(--accent, var(--sky)) 15%, transparent);
+  }
+
+  .c-gold { --accent: var(--sand); }
+  .c-cyan { --accent: var(--sky); }
+  .c-magenta { --accent: var(--rose); }
+  .c-green { --accent: var(--mint); }
+  .c-blue { --accent: #93c5fd; }
+  .c-orange { --accent: #fdba74; }
+  .c-violet { --accent: var(--lilac); }
+
+  .card-icon {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.65rem;
+    font-weight: 600;
+    color: var(--accent, var(--sky));
+    margin-bottom: 0.45rem;
+    display: inline-block;
+    animation: iconOrbit 5s linear infinite;
+  }
+  @keyframes iconOrbit {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-4deg); }
+    75% { transform: rotate(4deg); }
+  }
+
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.85rem;
+    letter-spacing: -0.02em;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .input-row label {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--dim);
+    min-width: 1.75rem;
+  }
+
+  input[type="number"],
+  input[type="text"] {
+    flex: 1;
+    width: 100%;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.88rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid var(--stroke);
+    background: rgba(5, 8, 16, 0.45);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  input:focus {
+    border-color: color-mix(in srgb, var(--accent, var(--sky)) 70%, var(--stroke));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--sky)) 22%, transparent);
+    background: rgba(5, 8, 16, 0.65);
+  }
+
+  .result-box {
+    margin-top: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    min-height: 2.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--stroke);
+    background: rgba(5, 8, 16, 0.35);
+    font-family: 'Fira Code', monospace;
+    perspective: 640px;
+  }
+
+  .result-label {
+    font-size: 0.7rem;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .result-value {
+    display: inline-block;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent, var(--sky));
+    word-break: break-all;
+    transform-origin: center left;
+  }
+
+  .result-value.tick {
+    animation: valueFlip 0.5s var(--ease-out);
+  }
+  @keyframes valueFlip {
+    0% { transform: rotateX(-78deg); opacity: 0.3; }
+    60% { transform: rotateX(8deg); opacity: 1; }
+    100% { transform: rotateX(0); opacity: 1; }
+  }
+
+  .shape-preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 4.25rem;
+    margin-bottom: 0.6rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--stroke);
+  }
+  .shape-preview svg {
+    transition: transform 0.4s var(--ease);
+  }
+  .card:hover .shape-preview svg {
+    transform: scale(1.08);
+  }
+
+  .formula {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.66rem;
+    color: var(--dim);
+    margin-bottom: 0.6rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--stroke);
+  }
+
+  .history {
+    margin-top: 1.75rem;
+    padding: 1.2rem 1.35rem;
+    border-radius: 22px;
+    border: 1px solid var(--stroke);
+    background: linear-gradient(165deg, var(--glass) 0%, rgba(255, 255, 255, 0.04) 100%);
+    backdrop-filter: blur(16px);
+    animation: historyFade 0.6s var(--ease-out) 0.35s both;
+  }
+  @keyframes historyFade {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .history h4 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.65rem;
+  }
+
+  #history-list {
+    list-style: none;
+    max-height: 10.5rem;
+    overflow-y: auto;
+  }
+  #history-list li {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.76rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    animation: rowFade 0.4s var(--ease) both;
+  }
+  @keyframes rowFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #history-list li .op { color: var(--dim); }
+  #history-list li .ans { color: var(--sand); font-weight: 600; }
+
+  .btn-clear {
+    float: right;
+    margin-top: -0.2rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--stroke);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--dim);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .btn-clear:hover {
+    color: var(--rose);
+    border-color: color-mix(in srgb, var(--rose) 50%, var(--stroke));
+    background: rgba(253, 164, 175, 0.1);
+  }
+
+  .hist-empty {
+    color: var(--dim);
+    font-size: 0.78rem;
+    border: none !important;
+    justify-content: flex-start !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora, .brand, .card-icon { animation: none !important; }
+    .shell, .main-head, .section-tag, .panel.active, .card, .history, #history-list li,
+    .result-value.tick, .rail-tab.active {
+      animation: none !important;
+    }
+    .rail-tab.active { box-shadow: 0 0 20px rgba(125, 211, 252, 0.25); }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--glass-2);
+    border-radius: 99px;
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="brand-wrap">
+      <div class="brand">Zule</div>
+      <div class="brand-sub">Panel de cálculo</div>
+    </div>
+    <nav class="rail-nav">
+      <button type="button" class="rail-tab active" onclick="switchTab('ops', this)">Operaciones</button>
+      <button type="button" class="rail-tab" onclick="switchTab('geo', this)">Geometría</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="main-head">
+      <h2 id="main-title">Operaciones en vivo</h2>
+      <p id="main-desc">Introduce dos valores y obtén el resultado al instante. El registro guarda las últimas operaciones.</p>
+    </div>
+
+    <div class="panel active" id="panel-ops">
+      <p class="section-tag">Aritmética</p>
+      <div class="grid-2">
+
+        <div class="card c-cyan">
+          <div class="card-icon">+</div>
+          <h3>Suma</h3>
+          <div class="input-row"><label>A</label><input type="number" id="s-a" placeholder="0" oninput="liveOp('s')"></div>
+          <div class="input-row"><label>B</label><input type="number" id="s-b" placeholder="0" oninput="liveOp('s')"></div>
+          <div class="result-box"><span class="result-label">A + B =</span><span class="result-value" id="r-s">—</span></div>
+        </div>
+
+        <div class="card c-magenta">
+          <div class="card-icon">−</div>
+          <h3>Resta</h3>
+          <div class="input-row"><label>A</label><input type="number" id="r-a" placeholder="0" oninput="liveOp('r')"></div>
+          <div class="input-row"><label>B</label><input type="number" id="r-b" placeholder="0" oninput="liveOp('r')"></div>
+          <div class="result-box"><span class="result-label">A − B =</span><span class="result-value" id="r-r">—</span></div>
+        </div>
+
+        <div class="card c-gold">
+          <div class="card-icon">×</div>
+          <h3>Multiplicación</h3>
+          <div class="input-row"><label>A</label><input type="number" id="m-a" placeholder="0" oninput="liveOp('m')"></div>
+          <div class="input-row"><label>B</label><input type="number" id="m-b" placeholder="0" oninput="liveOp('m')"></div>
+          <div class="result-box"><span class="result-label">A × B =</span><span class="result-value" id="r-m">—</span></div>
+        </div>
+
+        <div class="card c-green">
+          <div class="card-icon">÷</div>
+          <h3>División</h3>
+          <div class="input-row"><label>A</label><input type="number" id="d-a" placeholder="0" oninput="liveOp('d')"></div>
+          <div class="input-row"><label>B</label><input type="number" id="d-b" placeholder="0" oninput="liveOp('d')"></div>
+          <div class="result-box"><span class="result-label">A ÷ B =</span><span class="result-value" id="r-d">—</span></div>
+        </div>
+      </div>
+
+      <div class="history">
+        <h4>Registro <button type="button" class="btn-clear" onclick="clearHistory()">Vaciar</button></h4>
+        <ul id="history-list"><li class="hist-empty">Sin entradas todavía.</li></ul>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-geo">
+      <p class="section-tag">Figuras planas</p>
+      <div class="grid-2">
+
+        <div class="card c-cyan">
+          <div class="shape-preview" style="--accent:var(--sky)">
+            <svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true">
+              <circle cx="35" cy="35" r="28" fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-dasharray="6 3"/>
+              <circle cx="35" cy="35" r="2.5" fill="var(--sky)"/>
+              <line x1="35" y1="35" x2="63" y2="35" stroke="var(--sky)" stroke-width="1.5" stroke-dasharray="4 2"/>
+              <text x="48" y="30" fill="var(--sky)" font-size="9" font-family="Fira Code,monospace">r</text>
+            </svg>
+          </div>
+          <h3>Círculo</h3>
+          <div class="formula">A = π·r²  |  P = 2·π·r</div>
+          <div class="input-row"><label>r</label><input type="number" id="c-r" placeholder="radio" min="0" oninput="calcCirculo()"></div>
+          <div class="result-box" style="flex-direction:column;align-items:flex-start;gap:4px">
+            <div><span class="result-label">Área:</span> <span class="result-value" id="c-area">—</span></div>
+            <div><span class="result-label">Perímetro:</span> <span class="result-value" id="c-per">—</span></div>
+          </div>
+        </div>
+
+        <div class="card c-gold">
+          <div class="shape-preview" style="--accent:var(--sand)">
+            <svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true">
+              <rect x="10" y="10" width="50" height="50" fill="none" stroke="var(--sand)" stroke-width="2.5"/>
+              <line x1="10" y1="5" x2="60" y2="5" stroke="var(--sand)" stroke-width="1.5" marker-start="url(#arrow-sq)" marker-end="url(#arrow-sq)"/>
+              <text x="31" y="3.5" fill="var(--sand)" font-size="9" font-family="Fira Code,monospace">l</text>
+              <defs>
+                <marker id="arrow-sq" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto">
+                  <path d="M0,0 L6,3 L0,6" fill="none" stroke="var(--sand)" stroke-width="1"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+          <h3>Cuadrado</h3>
+          <div class="formula">A = l²  |  P = 4·l</div>
+          <div class="input-row"><label>l</label><input type="number" id="sq-l" placeholder="lado" min="0" oninput="calcCuadrado()"></div>
+          <div class="result-box" style="flex-direction:column;align-items:flex-start;gap:4px">
+            <div><span class="result-label">Área:</span> <span class="result-value" id="sq-area">—</span></div>
+            <div><span class="result-label">Perímetro:</span> <span class="result-value" id="sq-per">—</span></div>
+          </div>
+        </div>
+
+        <div class="card c-violet">
+          <div class="shape-preview" style="--accent:var(--lilac)">
+            <svg width="90" height="60" viewBox="0 0 90 60" aria-hidden="true">
+              <rect x="8" y="10" width="74" height="40" fill="none" stroke="var(--lilac)" stroke-width="2.5"/>
+              <text x="42" y="26" fill="var(--lilac)" font-size="9" font-family="Fira Code,monospace">b</text>
+              <text x="77" y="32" fill="var(--lilac)" font-size="9" font-family="Fira Code,monospace">h</text>
+            </svg>
+          </div>
+          <h3>Rectángulo</h3>
+          <div class="formula">A = b·h  |  P = 2·(b+h)</div>
+          <div class="input-row"><label>b</label><input type="number" id="re-b" placeholder="base" min="0" oninput="calcRectangulo()"></div>
+          <div class="input-row"><label>h</label><input type="number" id="re-h" placeholder="altura" min="0" oninput="calcRectangulo()"></div>
+          <div class="result-box" style="flex-direction:column;align-items:flex-start;gap:4px">
+            <div><span class="result-label">Área:</span> <span class="result-value" id="re-area">—</span></div>
+            <div><span class="result-label">Perímetro:</span> <span class="result-value" id="re-per">—</span></div>
+          </div>
+        </div>
+
+        <div class="card c-orange">
+          <div class="shape-preview" style="--accent:var(--orange)">
+            <svg width="80" height="70" viewBox="0 0 80 70" aria-hidden="true">
+              <polygon points="40,5 5,65 75,65" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linejoin="round"/>
+              <line x1="5" y1="70" x2="75" y2="70" stroke="var(--orange)" stroke-width="1.5"/>
+              <text x="34" y="68" fill="var(--orange)" font-size="9" font-family="Fira Code,monospace">b</text>
+              <line x1="40" y1="5" x2="40" y2="65" stroke="var(--orange)" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="42" y="36" fill="var(--orange)" font-size="9" font-family="Fira Code,monospace">h</text>
+            </svg>
+          </div>
+          <h3>Triángulo</h3>
+          <div class="formula">A = (b·h)/2  |  P = a+b+c</div>
+          <div class="input-row"><label>b</label><input type="number" id="tr-b" placeholder="base" min="0" oninput="calcTriangulo()"></div>
+          <div class="input-row"><label>h</label><input type="number" id="tr-h" placeholder="altura" min="0" oninput="calcTriangulo()"></div>
+          <div class="input-row"><label>a</label><input type="number" id="tr-a" placeholder="lado a" min="0" oninput="calcTriangulo()"></div>
+          <div class="input-row"><label>c</label><input type="number" id="tr-c" placeholder="lado c" min="0" oninput="calcTriangulo()"></div>
+          <div class="result-box" style="flex-direction:column;align-items:flex-start;gap:4px">
+            <div><span class="result-label">Área:</span> <span class="result-value" id="tr-area">—</span></div>
+            <div><span class="result-label">Perímetro:</span> <span class="result-value" id="tr-per">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+  document.querySelectorAll('.rail-tab').forEach(function (b) { b.classList.remove('active'); });
+  document.getElementById('panel-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  var title = document.getElementById('main-title');
+  var desc = document.getElementById('main-desc');
+  if (id === 'ops') {
+    title.textContent = 'Operaciones en vivo';
+    desc.textContent = 'Introduce dos valores y obtén el resultado al instante. El registro guarda las últimas operaciones.';
+  } else {
+    title.textContent = 'Geometría plana';
+    desc.textContent = 'Área y perímetro con las mismas fórmulas habituales. Los resultados se muestran en unidades genéricas (u).';
+  }
+}
+
+function fmt(n) {
+  if (!isFinite(n)) return 'Error';
+  var abs = Math.abs(n);
+  if (abs === 0) return '0';
+  if (abs >= 1e9) return n.toExponential(3);
+  return parseFloat(n.toFixed(6)).toLocaleString('es-MX', { maximumFractionDigits: 6 });
+}
+
+function popEl(id) {
+  var el = document.getElementById(id);
+  el.classList.remove('tick');
+  void el.offsetWidth;
+  el.classList.add('tick');
+}
+
+var historyList = document.getElementById('history-list');
+var histEmpty = true;
+
+function addHistory(expr, result) {
+  if (histEmpty) {
+    historyList.innerHTML = '';
+    histEmpty = false;
+  }
+  var li = document.createElement('li');
+  li.innerHTML = '<span class="op">' + expr + '</span><span class="ans">= ' + result + '</span>';
+  historyList.prepend(li);
+  if (historyList.children.length > 20) historyList.removeChild(historyList.lastChild);
+}
+
+function clearHistory() {
+  historyList.innerHTML = '<li class="hist-empty">Sin entradas todavía.</li>';
+  histEmpty = true;
+}
+
+function liveOp(op) {
+  var aEl = document.getElementById(op + '-a');
+  var bEl = document.getElementById(op + '-b');
+  var rEl = document.getElementById('r-' + op);
+  var a = parseFloat(aEl.value);
+  var b = parseFloat(bEl.value);
+  if (isNaN(a) || isNaN(b)) {
+    rEl.textContent = '—';
+    return;
+  }
+  var result, opName;
+  if (op === 's') {
+    result = a + b;
+    opName = a + ' + ' + b;
+  } else if (op === 'r') {
+    result = a - b;
+    opName = a + ' − ' + b;
+  } else if (op === 'm') {
+    result = a * b;
+    opName = a + ' × ' + b;
+  } else if (op === 'd') {
+    if (b === 0) {
+      rEl.textContent = '÷0 error';
+      return;
+    }
+    result = a / b;
+    opName = a + ' ÷ ' + b;
+  }
+  var res = fmt(result);
+  rEl.textContent = res;
+  popEl('r-' + op);
+  addHistory(opName, res);
+}
+
+function calcCirculo() {
+  var r = parseFloat(document.getElementById('c-r').value);
+  if (isNaN(r) || r < 0) return;
+  document.getElementById('c-area').textContent = fmt(Math.PI * r * r) + ' u²';
+  document.getElementById('c-per').textContent = fmt(2 * Math.PI * r) + ' u';
+  popEl('c-area');
+  popEl('c-per');
+}
+
+function calcCuadrado() {
+  var l = parseFloat(document.getElementById('sq-l').value);
+  if (isNaN(l) || l < 0) return;
+  document.getElementById('sq-area').textContent = fmt(l * l) + ' u²';
+  document.getElementById('sq-per').textContent = fmt(4 * l) + ' u';
+  popEl('sq-area');
+  popEl('sq-per');
+}
+
+function calcRectangulo() {
+  var b = parseFloat(document.getElementById('re-b').value);
+  var h = parseFloat(document.getElementById('re-h').value);
+  if (isNaN(b) || isNaN(h) || b < 0 || h < 0) return;
+  document.getElementById('re-area').textContent = fmt(b * h) + ' u²';
+  document.getElementById('re-per').textContent = fmt(2 * (b + h)) + ' u';
+  popEl('re-area');
+  popEl('re-per');
+}
+
+function calcTriangulo() {
+  var b = parseFloat(document.getElementById('tr-b').value);
+  var h = parseFloat(document.getElementById('tr-h').value);
+  var a = parseFloat(document.getElementById('tr-a').value);
+  var c = parseFloat(document.getElementById('tr-c').value);
+  var aEl = document.getElementById('tr-area');
+  var pEl = document.getElementById('tr-per');
+  if (!isNaN(b) && !isNaN(h) && b >= 0 && h >= 0) {
+    aEl.textContent = fmt((b * h) / 2) + ' u²';
+    popEl('tr-area');
+  }
+  if (!isNaN(b) && !isNaN(a) && !isNaN(c)) {
+    pEl.textContent = fmt(a + b + c) + ' u';
+    popEl('tr-per');
+  }
+}
+</script>
+</body>
+</html>
